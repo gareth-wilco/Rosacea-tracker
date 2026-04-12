@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Rosacea"/>
+<meta name="theme-color" content="#0f0f1a"/>
+<title>Diet & Rosacea Tracker</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:#0f0f1a;color:#e8e8f0;font-family:-apple-system,system-ui,sans-serif;max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:90px;padding-top:env(safe-area-inset-top);}
+  button{font-family:inherit;cursor:pointer;}
+  input{font-family:inherit;}
+  .header{padding:16px 16px 10px;border-bottom:1px solid #1e1e30;}
+  .header h1{font-size:19px;font-weight:700;color:#a78bfa;}
+  .header .date{font-size:12px;color:#666;margin-top:2px;}
+  .tabs{display:flex;border-bottom:1px solid #1e1e30;background:#0f0f1a;position:sticky;top:0;z-index:10;}
+  .tab{flex:1;padding:11px 2px;font-size:12px;font-weight:400;color:#666;background:none;border:none;border-bottom:2px solid transparent;}
+  .tab.active{font-weight:700;color:#a78bfa;border-bottom:2px solid #a78bfa;}
+  .section{padding:14px;}
+  .card{background:#1a1a2e;border-radius:12px;padding:14px;margin-bottom:10px;}
+  .card-title{font-weight:700;margin-bottom:10px;}
+  .btn{color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;}
+  .btn-purple{background:#7c3aed;}
+  .btn-pink{background:#be185d;}
+  .btn-dark{background:#333;}
+  .btn-small{background:#1e1e30;border:1px solid #2a2a3a;border-radius:8px;padding:7px 10px;font-size:12px;color:#aaa;}
+  .btn-small.active{background:#a78bfa22;border-color:#a78bfa;color:#a78bfa;}
+  .btn-row{display:flex;gap:8px;margin-bottom:10px;}
+  .btn-row .btn{flex:1;}
+  .quick-grid{display:flex;flex-wrap:wrap;gap:6px;}
+  .macro-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:2px;}
+  .macro-label span:first-child{color:#888;}
+  .macro-label span:last-child{font-weight:600;}
+  .macro-bar-bg{background:#2a2a3a;border-radius:4px;height:6px;margin-bottom:6px;}
+  .macro-bar-fill{border-radius:4px;height:6px;transition:width 0.3s;}
+  .food-entry{display:flex;justify-content:space-between;align-items:flex-start;padding:6px 0;border-bottom:1px solid #2a2a3a;}
+  .food-entry-info{font-size:14px;}
+  .food-entry-meta{font-size:11px;color:#666;margin-top:2px;}
+  .remove-btn{background:none;border:none;color:#555;font-size:15px;padding:2px;}
+  .score-grid{display:flex;gap:4px;flex-wrap:wrap;}
+  .score-btn{width:30px;height:30px;border-radius:50%;border:1px solid #333;background:#1e1e30;color:#888;font-size:11px;font-weight:700;}
+  .score-btn.active{border:2px solid #a78bfa;background:#a78bfa33;color:#a78bfa;}
+  .flush-result{background:#2a1a2e;border-radius:8px;padding:10px;margin-top:10px;}
+  .chip{background:#2a2a3a;border-radius:20px;padding:3px 8px;font-size:11px;color:#aaa;display:inline-flex;align-items:center;gap:3px;}
+  .chip-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;}
+  .log-entry{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;border-bottom:1px solid #1e1e30;}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:100;display:flex;align-items:flex-end;}
+  .modal{background:#1a1a2e;border-radius:16px 16px 0 0;padding:20px;width:100%;max-width:480px;margin:0 auto;max-height:85vh;overflow-y:auto;padding-bottom:calc(20px + env(safe-area-inset-bottom));}
+  .modal-title{font-weight:700;font-size:16px;margin-bottom:14px;}
+  .field-label{font-size:12px;color:#888;margin-bottom:4px;display:block;}
+  .field-input{background:#0f0f1a;border:1px solid #333;border-radius:8px;padding:8px 10px;color:#e8e8f0;font-size:14px;width:100%;margin-bottom:12px;}
+  .grid4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:14px;}
+  .trigger-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+  .photo-error{margin-top:6px;font-size:11px;color:#f87171;background:#2a1a1a;border-radius:6px;padding:4px 8px;}
+  .insights-error{background:#2a1a1a;border-radius:8px;padding:10px;margin-bottom:10px;font-size:13px;color:#f87171;}
+  .empty-state{color:#666;text-align:center;padding:40px;}
+  .empty-state .icon{font-size:40px;margin-bottom:12px;}
+  .range-btns{display:flex;gap:6px;margin-bottom:12px;}
+  .range-btns button{flex:1;}
+  svg text{font-family:-apple-system,system-ui,sans-serif;}
+  .avg-grid{display:flex;gap:4px;flex-wrap:wrap;}
+  .avg-card{text-align:center;background:#2a2a3a;border-radius:8px;padding:6px 8px;min-width:44px;}
+  .avg-card .avg-val{font-weight:700;}
+  .avg-card .avg-sub{font-size:9px;color:#666;}
+  .dummy-row{margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .dummy-btn{background:#1e1e30;border:1px solid #2a2a3a;border-radius:6px;padding:4px 10px;font-size:11px;color:#888;}
+  .dummy-status{font-size:11px;color:#a78bfa;}
+  .api-key-banner{background:#1e1e2e;border:1px solid #a78bfa44;border-radius:10px;padding:12px;margin:14px;}
+  .api-key-banner p{font-size:13px;color:#aaa;margin-bottom:8px;}
+  .api-key-banner input{background:#0f0f1a;border:1px solid #333;border-radius:8px;padding:8px 10px;color:#e8e8f0;font-size:14px;width:100%;margin-bottom:8px;}
+  .trend-bar{display:flex;align-items:flex-end;gap:3px;height:80px;}
+  .trend-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌿 Diet & Rosacea Tracker</h1>
+  <div class="date" id="headerDate"></div>
+  <div class="dummy-row">
+    <button class="dummy-btn" onclick="loadDummy()">⚗️ Load dummy data</button>
+    <span class="dummy-status" id="dummyStatus"></span>
+  </div>
+  <div id="photoError" class="photo-error" style="display:none"></div>
+</div>
+
+<!-- API Key banner (shown if no key stored) -->
+
+<div class="api-key-banner" id="apiKeyBanner" style="display:none">
+  <p>Enter your Anthropic API key to enable AI photo analysis and insights. Get one free at <strong>console.anthropic.com</strong></p>
+  <input type="password" id="apiKeyInput" placeholder="sk-ant-..."/>
+  <button class="btn btn-purple" onclick="saveApiKey()">Save API Key</button>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('today',this)">Today</button>
+  <button class="tab" onclick="switchTab('log',this)">Log</button>
+  <button class="tab" onclick="switchTab('charts',this)">Charts</button>
+  <button class="tab" onclick="switchTab('insights',this)">Insights</button>
+</div>
+
+<!-- TODAY -->
+
+<div id="tab-today" class="section">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <span class="card-title" style="margin:0">Today's Nutrition</span>
+      <span style="font-size:18px;font-weight:700;color:#a78bfa" id="totalCal">0 kcal</span>
+    </div>
+    <div class="macro-label"><span>Protein</span><span id="totalP">0g</span></div>
+    <div class="macro-bar-bg"><div class="macro-bar-fill" id="barP" style="background:#22c55e;width:0%"></div></div>
+    <div class="macro-label"><span>Carbs</span><span id="totalC">0g</span></div>
+    <div class="macro-bar-bg"><div class="macro-bar-fill" id="barC" style="background:#3b82f6;width:0%"></div></div>
+    <div class="macro-label"><span>Fat</span><span id="totalF">0g</span></div>
+    <div class="macro-bar-bg"><div class="macro-bar-fill" id="barF" style="background:#f59e0b;width:0%"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Add Food / Drink</div>
+    <div class="btn-row">
+      <button class="btn btn-purple" onclick="document.getElementById('foodFile').click()" id="foodPhotoBtn">📸 Photo</button>
+      <input type="file" id="foodFile" accept="image/*" capture="environment" style="display:none" onchange="handleFoodPhoto(this)"/>
+    </div>
+    <div style="font-size:12px;color:#666;margin-bottom:6px">Quick Add</div>
+    <div class="quick-grid" id="quickFoods"></div>
+  </div>
+
+  <div class="card" id="todayFoodCard" style="display:none">
+    <div class="card-title">Today's Food Log</div>
+    <div id="todayFoodList"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Flush Score</div>
+    <div class="btn-row">
+      <button class="btn btn-pink" onclick="document.getElementById('skinFile').click()" id="skinPhotoBtn">🤳 Face Photo → AI Score</button>
+      <input type="file" id="skinFile" accept="image/*" capture="user" style="display:none" onchange="handleSkinPhoto(this)"/>
+    </div>
+    <div style="font-size:12px;color:#666;margin-bottom:6px">Or enter manually:</div>
+    <div class="score-grid" id="manualScoreGrid"></div>
+    <div id="latestFlush" style="display:none" class="flush-result"></div>
+  </div>
+</div>
+
+<!-- LOG -->
+
+<div id="tab-log" class="section" style="display:none">
+  <div class="card-title" style="margin-bottom:12px">Full History</div>
+  <div id="logList"></div>
+</div>
+
+<!-- CHARTS -->
+
+<div id="tab-charts" class="section" style="display:none">
+  <div class="range-btns">
+    <button class="btn-small active" id="rng-week" onclick="setRange('week',this)">Week</button>
+    <button class="btn-small" id="rng-month" onclick="setRange('month',this)">Month</button>
+    <button class="btn-small" id="rng-all" onclick="setRange('all',this)">All time</button>
+  </div>
+  <div class="card">
+    <div class="card-title">Flush Score Over Time</div>
+    <div id="chartSvg"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Overlay on Chart</div>
+    <div style="font-size:11px;color:#666;margin-bottom:8px">Dashed lines = days trigger/food was active</div>
+    <div style="font-size:11px;color:#888;margin-bottom:4px">TRIGGERS</div>
+    <div class="trigger-grid" id="overlayTriggers"></div>
+    <div style="font-size:11px;color:#888;margin-bottom:4px;margin-top:8px">FOODS</div>
+    <div class="trigger-grid" id="overlayFoods"></div>
+  </div>
+  <div class="card" id="averagesCard">
+    <div class="card-title">Averages</div>
+    <div style="font-size:12px;color:#888;margin-bottom:6px">Weekly</div>
+    <div class="avg-grid" id="weeklyAvgs"></div>
+    <div style="font-size:12px;color:#888;margin-bottom:6px;margin-top:12px">Monthly</div>
+    <div class="avg-grid" id="monthlyAvgs"></div>
+  </div>
+</div>
+
+<!-- INSIGHTS -->
+
+<div id="tab-insights" class="section" style="display:none">
+  <button class="btn btn-purple" style="margin-bottom:8px" onclick="runInsights()" id="insightsBtn">🔬 Analyse My Data</button>
+  <div id="insightsError" style="display:none" class="insights-error"></div>
+  <div id="insightsEmpty" class="empty-state">
+    <div class="icon">🧬</div>
+    <div>Log food and symptoms for a few days, then tap above to find your rosacea trigger patterns.</div>
+  </div>
+  <div id="insightsResult" style="display:none"></div>
+</div>
+
+<!-- FOOD MODAL -->
+
+<div class="overlay" id="foodModal" style="display:none" onclick="closeFoodModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Confirm Food Entry</div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+      <span style="font-size:28px" id="mFoodEmoji">🍽️</span>
+      <input class="field-input" style="flex:1;margin:0" id="mFoodName" placeholder="Food name"/>
+    </div>
+    <label class="field-label">Date & Time</label>
+    <input type="datetime-local" class="field-input" id="mFoodTime"/>
+    <div class="grid4">
+      <div><label class="field-label">Cal</label><input type="number" class="field-input" id="mFoodCal" style="margin:0"/></div>
+      <div><label class="field-label">Protein</label><input type="number" class="field-input" id="mFoodP" style="margin:0"/></div>
+      <div><label class="field-label">Carbs</label><input type="number" class="field-input" id="mFoodC" style="margin:0"/></div>
+      <div><label class="field-label">Fat</label><input type="number" class="field-input" id="mFoodF" style="margin:0"/></div>
+    </div>
+    <p style="font-size:12px;color:#888;margin-bottom:12px" id="mFoodNotes"></p>
+    <div class="btn-row">
+      <button class="btn btn-purple" onclick="confirmFood()">✓ Save</button>
+      <button class="btn btn-dark" onclick="closeFoodModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- SKIN MODAL -->
+
+<div class="overlay" id="skinModal" style="display:none" onclick="closeSkinModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title">Flush Score Entry</div>
+    <div id="mSkinThumb" style="margin-bottom:10px"></div>
+    <div id="mSkinAI" style="display:none;background:#2a1a2e;border-radius:8px;padding:10px;margin-bottom:12px"></div>
+    <label class="field-label">Score (confirm AI or override)</label>
+    <div class="score-grid" id="mSkinScoreGrid" style="margin-bottom:12px"></div>
+    <label class="field-label">Date & Time</label>
+    <input type="datetime-local" class="field-input" id="mSkinTime"/>
+    <label class="field-label">Active triggers</label>
+    <div class="trigger-grid" id="mSkinTriggers"></div>
+    <div class="btn-row">
+      <button class="btn btn-pink" onclick="confirmSkin()">✓ Save</button>
+      <button class="btn btn-dark" onclick="closeSkinModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Constants ──────────────────────────────────────────────────────────────
+const TRIGGER_LIST = ["exercise","heat","cold","sun","wind","stress","screen","alcohol","spicy","caffeine"];
+const TRIGGER_ICONS = {exercise:"🏃",heat:"🌡️",cold:"❄️",sun:"☀️",wind:"💨",stress:"😤",screen:"💻",alcohol:"🍷",spicy:"🌶️",caffeine:"☕"};
+const TRIGGER_COLORS = {exercise:"#f97316",heat:"#ef4444",cold:"#60a5fa",sun:"#fbbf24",wind:"#a3e635",stress:"#f43f5e",screen:"#818cf8",alcohol:"#c084fc",spicy:"#fb923c",caffeine:"#d97706"};
+const TRIGGER_CORR = {alcohol:3.5,spicy:2.5,heat:2,stress:1.8,sun:1.5,exercise:1,screen:0.8,caffeine:0.5,wind:0.3,cold:0.2};
+const SEED_FOODS = [
+  {name:"Coffee",emoji:"☕",p:0,c:0,f:0,cal:5},
+  {name:"Eggs (2)",emoji:"🥚",p:12,c:1,f:10,cal:140},
+  {name:"Protein Shake",emoji:"🥤",p:25,c:5,f:3,cal:150},
+  {name:"Chicken Breast",emoji:"🍗",p:35,c:0,f:4,cal:180},
+  {name:"Oats",emoji:"🥣",p:6,c:30,f:4,cal:180},
+  {name:"Salad",emoji:"🥗",p:3,c:8,f:2,cal:60},
+  {name:"Rice (cup)",emoji:"🍚",p:4,c:45,f:0,cal:200},
+  {name:"Water",emoji:"💧",p:0,c:0,f:0,cal:0},
+];
+const ALL_FOODS = [...SEED_FOODS,
+  {name:"Red Wine",emoji:"🍷",p:0,c:4,f:0,cal:125},
+  {name:"Pasta",emoji:"🍝",p:8,c:55,f:2,cal:280},
+  {name:"Salmon",emoji:"🐟",p:30,c:0,f:12,cal:230},
+  {name:"Greek Yogurt",emoji:"🥛",p:15,c:8,f:2,cal:110},
+  {name:"Banana",emoji:"🍌",p:1,c:27,f:0,cal:105},
+  {name:"Spicy Curry",emoji:"🍛",p:20,c:35,f:14,cal:340},
+  {name:"Beer",emoji:"🍺",p:1,c:13,f:0,cal:150},
+  {name:"Avocado Toast",emoji:"🥑",p:5,c:22,f:15,cal:240},
+];
+
+// ── State ──────────────────────────────────────────────────────────────────
+let foodEntries = [];
+let skinEntries = [];
+let catalog = {};
+let chartRange = "week";
+let overlayItems = [];
+let pendingFood = null;
+let pendingSkin = null;
+let mSkinScore = null;
+let activeTab = "today";
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+const nowISO = () => new Date().toISOString().slice(0,16);
+const todayKey = () => new Date().toISOString().slice(0,10);
+const fmtTime = iso => new Date(iso).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+const fmtDate = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const fmtDateShort = d => new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const scoreColor = s => `hsl(${120-s*12},70%,50%)`;
+const rnd = (a,b) => Math.random()*(b-a)+a;
+const pad2 = n => String(Math.floor(n)).padStart(2,"0");
+const $ = id => document.getElementById(id);
+const showErr = (msg) => { $("photoError").textContent = msg; $("photoError").style.display = msg ? "block" : "none"; };
+
+// ── Storage ────────────────────────────────────────────────────────────────
+function loadData() {
+  try { foodEntries = JSON.parse(localStorage.getItem("fe_v3")||"[]"); } catch{}
+  try { skinEntries = JSON.parse(localStorage.getItem("se_v3")||"[]"); } catch{}
+  try { catalog = JSON.parse(localStorage.getItem("cat_v3")||"{}"); } catch{}
+}
+function saveData() {
+  try { localStorage.setItem("fe_v3", JSON.stringify(foodEntries.map(({thumb:_,...r})=>r))); } catch{}
+  try { localStorage.setItem("se_v3", JSON.stringify(skinEntries.map(({thumb:_,...r})=>r))); } catch{}
+  try { localStorage.setItem("cat_v3", JSON.stringify(catalog)); } catch{}
+}
+
+// ── API Key ────────────────────────────────────────────────────────────────
+function getApiKey() { return localStorage.getItem("anthropic_key")||""; }
+function saveApiKey() {
+  const k = $("apiKeyInput").value.trim();
+  if (!k) return;
+  localStorage.setItem("anthropic_key", k);
+  $("apiKeyBanner").style.display = "none";
+}
+function checkApiKey() {
+  if (!getApiKey()) $("apiKeyBanner").style.display = "block";
+}
+
+// ── Claude API ─────────────────────────────────────────────────────────────
+async function claudeText(prompt, maxTokens=1000) {
+  const key = getApiKey();
+  if (!key) throw new Error("No API key set — tap the banner to add your key");
+  const body = JSON.stringify({
+    model: "claude-sonnet-4-6",
+    max_tokens: maxTokens,
+    messages: [{role:"user", content: prompt}]
+  });
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","anthropic-version":"2023-06-01","x-api-key": key},
+    body
+  });
+  if (!res.ok) { const t=await res.text(); throw new Error(`HTTP ${res.status}: ${t.slice(0,200)}`); }
+  const data = await res.json();
+  if (data.error) throw new Error(`API: ${data.error.message}`);
+  return data.content?.find(b=>b.type==="text")?.text || "";
+}
+
+async function claudeImage(b64, mime, prompt) {
+  const key = getApiKey();
+  if (!key) throw new Error("No API key set");
+  // Build manually to avoid Safari JSON.stringify issues with large strings
+  const body = '{"model":"claude-sonnet-4-6","max_tokens":500,"messages":[{"role":"user","content":[{"type":"image","source":{"type":"base64","media_type":"' + mime + '","data":"' + b64 + '"}},{"type":"text","text":' + JSON.stringify(prompt) + '}]}]}';
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method:"POST",
+    headers:{"Content-Type":"application/json","anthropic-version":"2023-06-01","x-api-key": key},
+    body
+  });
+  if (!res.ok) { const t=await res.text(); throw new Error(`HTTP ${res.status}: ${t.slice(0,200)}`); }
+  const data = await res.json();
+  if (data.error) throw new Error(`API: ${data.error.message}`);
+  return data.content?.find(b=>b.type==="text")?.text || "";
+}
+
+function extractJSON(txt) {
+  const raw = (txt||"").replace(/```json|```/g,"").trim();
+  const a = raw.indexOf("{"), b = raw.lastIndexOf("}");
+  if (a<0||b<0) throw new Error("No JSON in response: "+raw.slice(0,200));
+  try { return JSON.parse(raw.slice(a,b+1)); }
+  catch(e) { throw new Error("JSON parse failed: "+e.message); }
+}
+
+// ── Image compression ──────────────────────────────────────────────────────
+function compressImage(file) {
+  return new Promise((resolve, reject) => {
+    createImageBitmap(file).then(bitmap => {
+      const MAX = 400;
+      let w = bitmap.width, h = bitmap.height;
+      if (w>MAX||h>MAX) { if(w>h){h=Math.round(h*MAX/w);w=MAX;}else{w=Math.round(w*MAX/h);h=MAX;} }
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      canvas.toBlob(blob => {
+        if (!blob) { reject(new Error("toBlob failed")); return; }
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const r = reader.result;
+          const b64 = r.slice(r.indexOf(",")+1);
+          resolve({ b64, mime: "image/jpeg" });
+        };
+        reader.onerror = () => reject(new Error("FileReader error"));
+        reader.readAsDataURL(blob);
+      }, "image/jpeg", 0.5);
+    }).catch(e => reject(new Error("createImageBitmap: "+e.message)));
+  });
+}
+
+// ── Photo handlers ─────────────────────────────────────────────────────────
+async function handleFoodPhoto(input) {
+  const file = input.files?.[0]; if(!file) return;
+  $("foodPhotoBtn").textContent = "⏳ Analyzing...";
+  $("foodPhotoBtn").disabled = true;
+  showErr("");
+  try {
+    const {b64, mime} = await compressImage(file);
+    const txt = await claudeImage(b64, mime, 'Analyze this food/drink photo. Reply ONLY with JSON:\n{"name":"Scrambled Eggs","emoji":"🍳","calories":200,"protein_g":14,"carbs_g":2,"fat_g":12,"confidence":"high","notes":"approx 2 eggs"}');
+    const r = extractJSON(txt);
+    openFoodModal({name:r.name, emoji:r.emoji||"🍽️", p:r.protein_g, c:r.carbs_g, f:r.fat_g, cal:r.calories, notes:r.notes, fromPhoto:true});
+  } catch(e) { showErr("Food photo error: "+e.message); }
+  $("foodPhotoBtn").textContent = "📸 Photo";
+  $("foodPhotoBtn").disabled = false;
+  input.value = "";
+}
+
+async function handleSkinPhoto(input) {
+  const file = input.files?.[0]; if(!file) return;
+  $("skinPhotoBtn").textContent = "⏳ Analyzing...";
+  $("skinPhotoBtn").disabled = true;
+  showErr("");
+  try {
+    const {b64, mime} = await compressImage(file);
+    const thumb = `data:${mime};base64,${b64}`;
+    const txt = await claudeImage(b64, mime, 'Rate facial redness/flushing for rosacea. Reply ONLY with JSON:\n{"score":4,"description":"Mild redness on cheeks","confidence":"medium"}\nScore: 1-2 none, 3-4 mild, 5-6 moderate, 7-8 significant, 9-10 severe.');
+    const r = extractJSON(txt);
+    openSkinModal({aiScore: r.score, note: r.description, thumb, confidence: r.confidence});
+  } catch(e) { showErr("Skin photo error: "+e.message); }
+  $("skinPhotoBtn").textContent = "🤳 Face Photo → AI Score";
+  $("skinPhotoBtn").disabled = false;
+  input.value = "";
+}
+
+// ── Food modal ─────────────────────────────────────────────────────────────
+function openFoodModal(food) {
+  pendingFood = food;
+  $("mFoodEmoji").textContent = food.emoji||"🍽️";
+  $("mFoodName").value = food.name||"";
+  $("mFoodTime").value = nowISO();
+  $("mFoodCal").value = food.cal||0;
+  $("mFoodP").value = food.p||0;
+  $("mFoodC").value = food.c||0;
+  $("mFoodF").value = food.f||0;
+  $("mFoodNotes").textContent = food.notes ? "💡 "+food.notes : "";
+  $("foodModal").style.display = "flex";
+}
+function closeFoodModal() { $("foodModal").style.display="none"; pendingFood=null; }
+function confirmFood() {
+  if (!pendingFood) return;
+  const entry = {
+    ...pendingFood,
+    name: $("mFoodName").value,
+    cal: +$("mFoodCal").value,
+    p: +$("mFoodP").value,
+    c: +$("mFoodC").value,
+    f: +$("mFoodF").value,
+    id: Date.now(),
+    datetime: $("mFoodTime").value
+  };
+  foodEntries.push(entry);
+  foodEntries.sort((a,b)=>a.datetime.localeCompare(b.datetime));
+  catalog[entry.name] = {name:entry.name,emoji:entry.emoji,p:entry.p,c:entry.c,f:entry.f,cal:entry.cal,count:(catalog[entry.name]?.count||0)+1};
+  saveData();
+  closeFoodModal();
+  renderAll();
+}
+
+// ── Skin modal ─────────────────────────────────────────────────────────────
+function openSkinModal(skin) {
+  pendingSkin = skin||null;
+  mSkinScore = skin?.aiScore||null;
+  $("mSkinThumb").innerHTML = skin?.thumb ? `<img src="${skin.thumb}" style="width:80px;height:80px;object-fit:cover;border-radius:10px"/>` : "";
+  const ai = $("mSkinAI");
+  if (skin?.aiScore) {
+    ai.style.display="block";
+    ai.innerHTML = `<div style="font-size:13px;color:#a78bfa;font-weight:600">AI Score: ${skin.aiScore}/10 <span style="font-size:11px;color:#666">(${skin.confidence})</span></div><div style="font-size:12px;color:#aaa;margin-top:4px">${skin.note||""}</div>`;
+  } else { ai.style.display="none"; }
+  renderSkinScoreGrid();
+  $("mSkinTime").value = nowISO();
+  const tg = $("mSkinTriggers");
+  tg.innerHTML = TRIGGER_LIST.map(k=>`<button class="btn-small" id="mt_${k}" onclick="toggleModalTrigger('${k}')">${TRIGGER_ICONS[k]} ${k}</button>`).join("");
+  $("skinModal").style.display="flex";
+}
+function closeSkinModal() { $("skinModal").style.display="none"; pendingSkin=null; mSkinScore=null; }
+function renderSkinScoreGrid() {
+  $("mSkinScoreGrid").innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n=>
+    `<button class="score-btn${mSkinScore===n?' active':''}" onclick="setModalScore(${n})">${n}</button>`
+  ).join("");
+}
+function setModalScore(n) { mSkinScore=n; renderSkinScoreGrid(); }
+function toggleModalTrigger(k) {
+  const btn = $("mt_"+k);
+  btn.classList.toggle("active");
+}
+function confirmSkin() {
+  if (!mSkinScore) return;
+  const triggers = {};
+  TRIGGER_LIST.forEach(k=>{ if($("mt_"+k)?.classList.contains("active")) triggers[k]=true; });
+  const entry = {
+    id: Date.now(),
+    datetime: $("mSkinTime").value,
+    score: mSkinScore,
+    note: pendingSkin?.note||"",
+    thumb: pendingSkin?.thumb||null,
+    confidence: pendingSkin?.confidence||"manual",
+    manualOverride: !pendingSkin?.aiScore,
+    triggers
+  };
+  skinEntries.push(entry);
+  skinEntries.sort((a,b)=>a.datetime.localeCompare(b.datetime));
+  saveData();
+  closeSkinModal();
+  renderAll();
+}
+
+// ── Manual score buttons on main screen ───────────────────────────────────
+function initManualScoreGrid() {
+  $("manualScoreGrid").innerHTML = [1,2,3,4,5,6,7,8,9,10].map(n=>
+    `<button class="score-btn" onclick="openSkinModal(null);setModalScore(${n})">${n}</button>`
+  ).join("");
+}
+
+// ── Render today ───────────────────────────────────────────────────────────
+function renderToday() {
+  const tk = todayKey();
+  const tFoods = foodEntries.filter(e=>e.datetime.startsWith(tk));
+  const tot = tFoods.reduce((a,f)=>({cal:a.cal+(f.cal||0),p:a.p+(f.p||0),c:a.c+(f.c||0),f:a.f+(f.f||0)}),{cal:0,p:0,c:0,f:0});
+  $("totalCal").textContent = Math.round(tot.cal)+" kcal";
+  $("totalP").textContent = Math.round(tot.p)+"g";
+  $("totalC").textContent = Math.round(tot.c)+"g";
+  $("totalF").textContent = Math.round(tot.f)+"g";
+  $("barP").style.width = Math.min(100,(tot.p/150)*100)+"%";
+  $("barC").style.width = Math.min(100,(tot.c/250)*100)+"%";
+  $("barF").style.width = Math.min(100,(tot.f/80)*100)+"%";
+
+  // Quick foods
+  const qf = quickFoods();
+  $("quickFoods").innerHTML = qf.map(f=>
+    `<button class="btn-small" onclick='openFoodModal(${JSON.stringify(f)})'>${f.emoji} ${f.name}</button>`
+  ).join("");
+
+  // Today's food log
+  if (tFoods.length>0) {
+    $("todayFoodCard").style.display="block";
+    $("todayFoodList").innerHTML = [...tFoods].reverse().map(f=>`
+      <div class="food-entry">
+        <div><span style="margin-right:5px">${f.emoji}</span><span class="food-entry-info">${f.name}</span>${f.fromPhoto?'<span style="font-size:10px;color:#a78bfa;margin-left:4px">📸</span>':''}
+          <div class="food-entry-meta">${fmtTime(f.datetime)} · ${f.cal}kcal · P:${f.p}g C:${f.c}g F:${f.f}g</div>
+        </div>
+        <button class="remove-btn" onclick="removeFoodEntry(${f.id})">✕</button>
+      </div>`).join("");
+  } else { $("todayFoodCard").style.display="none"; }
+
+  // Latest flush
+  const tSkins = skinEntries.filter(e=>e.datetime.startsWith(tk));
+  const latest = tSkins[tSkins.length-1];
+  if (latest) {
+    $("latestFlush").style.display="block";
+    $("latestFlush").innerHTML = `
+      <div style="display:flex;align-items:center;gap:8px">
+        ${latest.thumb?`<img src="${latest.thumb}" style="width:44px;height:44px;object-fit:cover;border-radius:6px"/>`:""}
+        <div>
+          <span style="font-weight:700;font-size:16px;color:${scoreColor(latest.score)}">${latest.score}/10</span>
+          <span style="font-size:11px;color:#666;margin-left:6px">${fmtTime(latest.datetime)}</span>
+          ${latest.note?`<p style="margin:4px 0 0;font-size:12px;color:#aaa">${latest.note}</p>`:""}
+        </div>
+      </div>`;
+  } else { $("latestFlush").style.display="none"; }
+}
+
+function quickFoods() {
+  const known = Object.values(catalog).sort((a,b)=>b.count-a.count).slice(0,8);
+  const names = new Set(known.map(f=>f.name));
+  return [...known,...SEED_FOODS.filter(f=>!names.has(f.name))].slice(0,8);
+}
+
+function removeFoodEntry(id) {
+  foodEntries = foodEntries.filter(e=>e.id!==id);
+  saveData(); renderAll();
+}
+
+// ── Render log ─────────────────────────────────────────────────────────────
+function renderLog() {
+  const dates = [...new Set([...foodEntries,...skinEntries].map(e=>e.datetime.slice(0,10)))].sort((a,b)=>b.localeCompare(a));
+  if (!dates.length) { $("logList").innerHTML='<div class="empty-state"><div>No entries yet.</div></div>'; return; }
+  const tk = todayKey();
+  $("logList").innerHTML = dates.map(date=>{
+    const df = foodEntries.filter(e=>e.datetime.startsWith(date));
+    const ds = skinEntries.filter(e=>e.datetime.startsWith(date));
+    const t = df.reduce((a,f)=>({cal:a.cal+(f.cal||0),p:a.p+(f.p||0)}),{cal:0,p:0});
+    return `<div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+        <span style="font-weight:700">${date===tk?"Today":fmtDate(date)}</span>
+        <span style="font-size:12px;color:#a78bfa">${Math.round(t.cal)} kcal · P:${Math.round(t.p)}g</span>
+      </div>
+      ${df.map(f=>`<div class="log-entry"><span>${fmtTime(f.datetime)} ${f.emoji} ${f.name}</span><button class="remove-btn" onclick="removeFoodEntry(${f.id})">✕</button></div>`).join("")}
+      ${ds.map(e=>`<div class="log-entry"><span style="color:${scoreColor(e.score)}">${fmtTime(e.datetime)} 🌡 Flush: ${e.score}/10</span><button class="remove-btn" onclick="removeSkinEntry(${e.id})">✕</button></div>`).join("")}
+    </div>`;
+  }).join("");
+}
+function removeSkinEntry(id) { skinEntries=skinEntries.filter(e=>e.id!==id); saveData(); renderAll(); }
+
+// ── Render charts ──────────────────────────────────────────────────────────
+function getChartData() {
+  const cutoff = new Date();
+  if(chartRange==="week") cutoff.setDate(cutoff.getDate()-7);
+  else if(chartRange==="month") cutoff.setDate(cutoff.getDate()-30);
+  else cutoff.setFullYear(2000);
+  const byDate={};
+  skinEntries.filter(e=>new Date(e.datetime)>=cutoff).forEach(e=>{
+    const d=e.datetime.slice(0,10);
+    if(!byDate[d]) byDate[d]={scores:[],triggers:{}};
+    byDate[d].scores.push(e.score);
+    Object.keys(e.triggers||{}).forEach(k=>{if(e.triggers[k]) byDate[d].triggers[k]=(byDate[d].triggers[k]||0)+1;});
+  });
+  const foodByDate={};
+  foodEntries.filter(e=>new Date(e.datetime)>=cutoff).forEach(e=>{
+    const d=e.datetime.slice(0,10);
+    if(!foodByDate[d]) foodByDate[d]={};
+    foodByDate[d][e.name]=(foodByDate[d][e.name]||0)+1;
+  });
+  return Object.keys(byDate).sort().map(d=>({date:d,avg:byDate[d].scores.reduce((a,b)=>a+b,0)/byDate[d].scores.length,triggers:byDate[d].triggers,foods:foodByDate[d]||{}}));
+}
+
+function renderChart() {
+  const data = getChartData();
+  if (data.length<2) { $("chartSvg").innerHTML='<p style="color:#666;text-align:center;padding:20px;font-size:13px">Need at least 2 days of skin data.</p>'; return; }
+  const W=340,H=120,PL=24,PR=8,PT=8,PB=22,iW=W-PL-PR,iH=H-PT-PB;
+  const xs=data.map((_,i)=>PL+i*(iW/Math.max(data.length-1,1)));
+  const ys=data.map(d=>PT+iH-(d.avg/10)*iH);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">`;
+  for(const v of [2,4,6,8,10]) {
+    const y=PT+iH-(v/10)*iH;
+    svg+=`<line x1="${PL}" y1="${y}" x2="${W-PR}" y2="${y}" stroke="#2a2a3a" stroke-width="1"/>`;
+    svg+=`<text x="${PL-3}" y="${y+4}" fill="#555" font-size="7" text-anchor="end">${v}</text>`;
+  }
+  // Overlays
+  for(const item of overlayItems) {
+    const isTrig=TRIGGER_LIST.includes(item);
+    const col=TRIGGER_COLORS[item]||"#60a5fa";
+    data.forEach((d,i)=>{
+      const active=isTrig?(d.triggers[item]||0)>0:(d.foods[item]||0)>0;
+      if(active) svg+=`<line x1="${xs[i]}" y1="${PT}" x2="${xs[i]}" y2="${H-PB}" stroke="${col}" stroke-width="2" stroke-dasharray="3,2" opacity="0.75"/>`;
+    });
+  }
+  svg+=`<path d="${xs.map((x,i)=>`${i===0?"M":"L"}${x},${ys[i]}`).join("")}" fill="none" stroke="#a78bfa" stroke-width="2"/>`;
+  data.forEach((d,i)=>{ svg+=`<circle cx="${xs[i]}" cy="${ys[i]}" r="3" fill="${scoreColor(d.avg)}"/>`; });
+  data.forEach((d,i)=>{
+    if(data.length<=7||(i%Math.ceil(data.length/7)===0))
+      svg+=`<text x="${xs[i]}" y="${H-4}" fill="#555" font-size="6.5" text-anchor="middle">${fmtDateShort(d.date)}</text>`;
+  });
+  svg+="</svg>";
+  $("chartSvg").innerHTML=svg;
+
+  // Overlay buttons
+  $("overlayTriggers").innerHTML = TRIGGER_LIST.map(k=>{
+    const on=overlayItems.includes(k);
+    return `<button class="btn-small${on?' active':''}" style="${on?`border-color:${TRIGGER_COLORS[k]};color:${TRIGGER_COLORS[k]}`:''}" onclick="toggleOverlay('${k}')">${TRIGGER_ICONS[k]} ${k}</button>`;
+  }).join("");
+  $("overlayFoods").innerHTML = Object.keys(catalog).slice(0,16).map(k=>{
+    const on=overlayItems.includes(k);
+    return `<button class="btn-small${on?' active':''}" onclick="toggleOverlay('${encodeURIComponent(k)}')">${catalog[k].emoji} ${k}</button>`;
+  }).join("");
+
+  // Averages
+  const wk={},mo={};
+  skinEntries.forEach(e=>{
+    const dt=new Date(e.datetime);
+    const w=`${e.datetime.slice(0,7)}-W${Math.ceil(dt.getDate()/7)}`;
+    const m=e.datetime.slice(0,7);
+    if(!wk[w]) wk[w]=[]; wk[w].push(e.score);
+    if(!mo[m]) mo[m]=[]; mo[m].push(e.score);
+  });
+  const weekly=Object.entries(wk).sort((a,b)=>a[0].localeCompare(b[0])).slice(-8);
+  const monthly=Object.entries(mo).sort((a,b)=>a[0].localeCompare(b[0]));
+  $("weeklyAvgs").innerHTML=weekly.map(([k,v])=>{const a=(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1);return`<div class="avg-card"><div class="avg-val" style="color:${scoreColor(+a)}">${a}</div><div class="avg-sub">${v.length}×</div></div>`}).join("");
+  $("monthlyAvgs").innerHTML=monthly.map(([k,v])=>{const a=(v.reduce((x,y)=>x+y,0)/v.length).toFixed(1);return`<div class="avg-card"><div class="avg-val" style="color:${scoreColor(+a)}">${a}</div><div class="avg-sub">${k}</div></div>`}).join("");
+}
+
+function toggleOverlay(item) {
+  const decoded = decodeURIComponent(item);
+  if(overlayItems.includes(decoded)) overlayItems=overlayItems.filter(x=>x!==decoded);
+  else overlayItems.push(decoded);
+  renderChart();
+}
+function setRange(r, btn) {
+  chartRange=r;
+  document.querySelectorAll(".range-btns button").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  renderChart();
+}
+
+// ── Insights ───────────────────────────────────────────────────────────────
+async function runInsights() {
+  if (skinEntries.length<3) { showInsightsError("Log at least 3 skin readings first."); return; }
+  $("insightsBtn").textContent="⏳ Analysing...";
+  $("insightsBtn").disabled=true;
+  $("insightsError").style.display="none";
+  $("insightsEmpty").style.display="none";
+  try {
+    const foodSummary={};
+    foodEntries.slice(-60).forEach(e=>{
+      const d=e.datetime.slice(0,10);
+      if(!foodSummary[d]) foodSummary[d]=[];
+      if(!foodSummary[d].includes(e.name)) foodSummary[d].push(e.name);
+    });
+    const skinSummary=skinEntries.slice(-45).map(e=>({d:e.datetime.slice(0,10),s:e.score,t:Object.keys(e.triggers||{}).filter(k=>e.triggers[k])}));
+    const prompt="Analyze rosacea and diet data for trigger patterns.\nFoods:"+JSON.stringify(foodSummary)+"\nSkin:"+JSON.stringify(skinSummary)+"\nTop foods:"+JSON.stringify(Object.keys(catalog).slice(0,15))+'\nReply ONLY with JSON, no markdown:\n{"summary":"overview","triggers":[{"item":"Red Wine","type":"food","confidence":"high","evidence":"explanation","lag_hours":2}],"recommendations":["tip1"],"data_gaps":["gap1"]}';
+    const txt = await claudeText(prompt, 1000);
+    const r = extractJSON(txt);
+    renderInsights(r);
+  } catch(e) { showInsightsError("Analysis failed: "+e.message); $("insightsEmpty").style.display="block"; }
+  $("insightsBtn").textContent="🔬 Analyse My Data";
+  $("insightsBtn").disabled=false;
+}
+
+function showInsightsError(msg) { $("insightsError").textContent=msg; $("insightsError").style.display="block"; }
+
+function renderInsights(r) {
+  $("insightsResult").style.display="block";
+  $("insightsResult").innerHTML=`
+    <div class="card"><div class="card-title">Summary</div><p style="font-size:14px;color:#ccc;line-height:1.6">${r.summary||""}</p></div>
+    ${r.triggers?.length?`<div class="card"><div class="card-title">Suspected Triggers</div>${r.triggers.map(t=>`
+      <div style="padding:8px 0;border-bottom:1px solid #2a2a3a">
+        <div style="display:flex;justify-content:space-between">
+          <span style="font-weight:600">⚠️ ${t.item} <span style="font-size:11px;color:#666">(${t.type})</span></span>
+          <span style="font-size:12px;color:${t.confidence==="high"?"#ef4444":t.confidence==="medium"?"#f59e0b":"#888"}">${t.confidence}</span>
+        </div>
+        <p style="margin:4px 0 0;font-size:12px;color:#888">${t.evidence}</p>
+        ${t.lag_hours?`<p style="margin:2px 0 0;font-size:11px;color:#666">⏱ Typical lag: ~${t.lag_hours}h</p>`:""}
+      </div>`).join("")}</div>`:""}
+    ${r.recommendations?.length?`<div class="card"><div class="card-title">Recommendations</div>${r.recommendations.map(rec=>`<div style="padding:5px 0;font-size:14px;color:#ccc;border-bottom:1px solid #2a2a3a">✅ ${rec}</div>`).join("")}</div>`:""}
+    ${r.data_gaps?.length?`<div class="card"><div class="card-title">Data Gaps</div>${r.data_gaps.map(g=>`<div style="padding:5px 0;font-size:13px;color:#888;border-bottom:1px solid #2a2a3a">📋 ${g}</div>`).join("")}</div>`:""}
+  `;
+}
+
+// ── Dummy data ─────────────────────────────────────────────────────────────
+function loadDummy() {
+  $("dummyStatus").textContent="⏳ generating...";
+  setTimeout(()=>{
+    foodEntries=[]; skinEntries=[]; catalog={};
+    const now=new Date();
+    for(let d=90;d>=0;d--){
+      const date=new Date(now); date.setDate(now.getDate()-d);
+      const dstr=date.toISOString().slice(0,10);
+      const seasonBump=(date.getMonth()>=4&&date.getMonth()<=8)?1:0;
+      const nFoods=3+Math.floor(rnd(0,4));
+      const dayNames=[];
+      for(let i=0;i<nFoods;i++){
+        const f=ALL_FOODS[Math.floor(rnd(0,ALL_FOODS.length))];
+        const hr=Math.min(22,7+Math.floor(i*(12/nFoods))+Math.floor(rnd(0,2)));
+        foodEntries.push({...f,id:d*10000+i,datetime:`${dstr}T${pad2(hr)}:${pad2(rnd(0,59))}`,fromPhoto:false});
+        dayNames.push(f.name);
+        catalog[f.name]={name:f.name,emoji:f.emoji,p:f.p,c:f.c,f:f.f,cal:f.cal,count:(catalog[f.name]?.count||0)+1};
+      }
+      const activeTrig={};
+      [...TRIGGER_LIST].sort(()=>Math.random()-0.5).slice(0,Math.floor(rnd(0,3))).forEach(t=>{activeTrig[t]=true;});
+      let score=2.5+seasonBump;
+      TRIGGER_LIST.forEach(t=>{if(activeTrig[t]) score+=TRIGGER_CORR[t]||0;});
+      if(dayNames.includes("Red Wine")) score+=2;
+      if(dayNames.includes("Spicy Curry")) score+=1.5;
+      if(dayNames.includes("Beer")) score+=1;
+      score+=(Math.random()-0.5)*2.5;
+      score=Math.max(1,Math.min(10,Math.round(score)));
+      const nSkin=Math.random()>0.35?1:2;
+      for(let i=0;i<nSkin;i++){
+        const hr=8+Math.floor(rnd(0,14));
+        const s2=Math.max(1,Math.min(10,score+(i>0?Math.round(rnd(-1,1)):0)));
+        skinEntries.push({id:d*10000+i+5000,datetime:`${dstr}T${pad2(hr)}:${pad2(rnd(0,59))}`,score:s2,note:"",thumb:null,confidence:"manual",manualOverride:true,triggers:i===0?activeTrig:{}});
+      }
+    }
+    foodEntries.sort((a,b)=>a.datetime.localeCompare(b.datetime));
+    skinEntries.sort((a,b)=>a.datetime.localeCompare(b.datetime));
+    saveData();
+    $("dummyStatus").textContent=`✓ ${foodEntries.length} food + ${skinEntries.length} skin entries`;
+    renderAll();
+  },50);
+}
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  activeTab=name;
+  ["today","log","charts","insights"].forEach(t=>{ $("tab-"+t).style.display=t===name?"block":"none"; });
+  document.querySelectorAll(".tab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  if(name==="charts") renderChart();
+  if(name==="log") renderLog();
+}
+
+// ── Render all ─────────────────────────────────────────────────────────────
+function renderAll() {
+  renderToday();
+  if(activeTab==="log") renderLog();
+  if(activeTab==="charts") renderChart();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+loadData();
+$("headerDate").textContent = new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+initManualScoreGrid();
+checkApiKey();
+renderAll();
+</script>
+
+</body>
+</html>
